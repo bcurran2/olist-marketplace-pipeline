@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_order_reviews_latest
+    description: >
+      One row per reviewed order. When an order was reviewed more than once,
+      keeps the most recently answered review. reviews_for_order records how many existed.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: review_score
+        data_tests:
+          - not_null

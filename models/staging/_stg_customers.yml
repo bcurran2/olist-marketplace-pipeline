@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: >
+      One row per customer_id. Olist issues a new customer_id for every order,
+      so customer_id is effectively per order. customer_unique_id identifies the person;
+      use it to count customers and find repeat buyers.
+    columns:
+      - name: customer_id
+        description: Primary key. One per order.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: The actual person. Repeats when someone orders more than once.
+        data_tests:
+          - not_null
+      - name: zip_code_prefix
+        description: First 5 digits of the ZIP code, kept as text to preserve leading zeros.
+        data_tests:
+          - not_null
+      - name: state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
+                         'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']

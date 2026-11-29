@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_sellers
+    description: >
+      One row per seller. City names are cleaned with rule-based steps
+      (accents, extra spaces, "city/state" patterns, trailing state codes);
+      values that are not city names become null. city_raw keeps the original.
+    columns:
+      - name: seller_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: zip_code_prefix
+        description: First 5 digits of the ZIP code, kept as text to preserve leading zeros.
+        data_tests:
+          - not_null
+      - name: city_raw
+        description: City exactly as it appeared in the source file.
+      - name: state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 
+                         'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']

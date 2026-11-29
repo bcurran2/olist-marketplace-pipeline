@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: >
+      One row per person (customer_unique_id) with at least one order that was not
+      canceled or unavailable. Several orders on the same day count as one shopping
+      trip; a returning customer is someone who ordered again on a later day.
+      Location is taken from the person's most recent order.
+    columns:
+      - name: customer_unique_id
+        description: Primary key. The person.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_count
+        description: Valid orders placed (canceled and unavailable excluded).
+        data_tests:
+          - not_null
+      - name: purchase_days
+        description: Distinct days with a valid order. Same-day orders count once.
+      - name: days_to_first_return
+        description: Days from first purchase to the first purchase on a later day. Null if they never returned.
+      - name: is_returning_customer
+        data_tests:
+          - not_null

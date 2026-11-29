@@ -166,6 +166,10 @@ images/                    charts used in this README
 - Top category by revenue: `health_beauty`, about R$1.26M (items only, excluding freight).
 - Lowest-rated category with a meaningful volume: `office_furniture`, 3.62 average over 1,272 orders.
 
+## Next steps
+
+- Move to dbt v2 (the Fusion engine) once its local version is out of preview. The project currently runs on dbt Core 1.12, which has active support until July 2027.
+
 ## Data source and license
 
 Data: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), published by Olist on Kaggle under **CC BY-NC-SA 4.0**. The data isn't included in this repository. Download it with the steps above.

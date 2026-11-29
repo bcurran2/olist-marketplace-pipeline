@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_geolocation
+    description: >
+      ZIP-prefix geolocation points with numeric coordinates and normalized city names
+      (lowercase, no accents, single spaces). Duplicate rows removed. Points outside an
+      approximate Brazil bounding box are flagged, not deleted.
+    columns:
+      - name: zip_code_prefix
+        data_tests:
+          - not_null
+      - name: latitude
+        data_tests:
+          - not_null
+      - name: longitude
+        data_tests:
+          - not_null
+      - name: is_inside_brazil
+        description: False for points geocoded outside Brazil (for example, same-named places in Europe or Mexico).
+      - name: state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
+                         'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']

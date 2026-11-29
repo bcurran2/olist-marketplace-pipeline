@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: int_zip_prefix_locations
+    description: >
+      One row per ZIP prefix: median coordinates of its in-Brazil points, and its most
+      common city/state. 157 customer prefixes and 7 seller prefixes do not appear in the
+      source geolocation data, so they have no row here.
+    columns:
+      - name: zip_code_prefix
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: latitude
+        data_tests:
+          - not_null
+      - name: longitude
+        data_tests:
+          - not_null

@@ -1,5 +1,7 @@
 # Olist Marketplace Pipeline
 
+[![dbt build](https://github.com/bcurran2/olist-marketplace-pipeline/actions/workflows/dbt-build.yml/badge.svg)](https://github.com/bcurran2/olist-marketplace-pipeline/actions/workflows/dbt-build.yml)
+
 An analytics engineering project built with Python, DuckDB and dbt Core on the public Olist Brazilian e-commerce dataset (about 100,000 orders, 2016–2018).
 
 The raw CSV files load into DuckDB as text. dbt then cleans, tests and models them into tables for orders, customers, sellers, products and category performance. Data problems found along the way are fixed in the models or flagged by warning tests, and both are listed below.
@@ -86,6 +88,8 @@ dbt build
 python scripts/make_charts.py
 ```
 
+GitHub Actions runs these same steps on every push to `main` (see `.github/workflows/dbt-build.yml`).
+
 The build ends with 5 warnings. Those are the data-quality warning tests described below, and they're expected.
 
 To browse the tables: `duckdb -ui olist.duckdb` opens a browser UI at `localhost:4213`. Close it before running dbt again, because DuckDB allows only one writer at a time.
@@ -101,6 +105,7 @@ models/intermediate/       reusable steps: latest review per order, one location
 models/marts/              final tables for analysis
 tests/                     custom tests (assert_ = must pass, warn_ = known data issues)
 images/                    charts used in this README
+.github/workflows/         GitHub Actions: download, load, dbt build on every push
 ```
 
 ### Final tables (marts)

@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      One row per order. Item, freight and payment totals are summed per order before
+      joining, so totals are never double-counted. All joins are left joins, so orders
+      without items, payments or reviews are kept (with zero totals or null scores).
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: The person who placed the order.
+        data_tests:
+          - not_null
+      - name: payment_difference
+        description: paid_total minus order_total. Nonzero for about 0.3% of orders; cause not yet confirmed.
+      - name: days_late
+        description: Days between estimated and actual delivery. Positive = late, negative = early.
+      - name: has_status_date_conflict
+        description: True when order_status and delivered_at disagree (14 orders in the source).
+      - name: review_score
+        description: Latest review score for the order. Null if the order was never reviewed.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false

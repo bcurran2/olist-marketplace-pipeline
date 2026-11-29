@@ -2,23 +2,26 @@ version: 2
 
 models:
   - name: stg_product_categories
-    description: >
-      Portuguese-to-English category names. Olist's official translations plus
-      project-added ones from the category_translation_supplement seed.
+    description: One row per product category, Portuguese to English. Olist's translations, with typos corrected by seed, plus 2 categories Olist never translated.
     columns:
       - name: category_name_pt
-        description: Primary key.
+        description: Primary key. Category name as it appears in the products table.
         data_tests:
           - unique
           - not_null
       - name: category_name_en
         data_tests:
+          - unique
           - not_null
+      - name: translation_source
+        description: olist = Olist's translation as-is; olist_corrected = Olist's translation fixed by the corrections seed; project = added by this project.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['olist', 'olist_corrected', 'project']
 
   - name: stg_products
-    description: >
-      One row per product. Fixes the source's "lenght" column-name typo.
-      610 products have no category or listing details. Weights of 0 g are stored as null.
+    description: One row per product. Olist's misspelled "lenght" columns renamed; weights of 0 g set to null.
     columns:
       - name: product_id
         description: Primary key.
@@ -26,7 +29,6 @@ models:
           - unique
           - not_null
       - name: category_name_pt
-        description: Category in Portuguese. Null for products with incomplete listings.
         data_tests:
           - relationships:
               arguments:

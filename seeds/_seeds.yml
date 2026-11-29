@@ -1,0 +1,25 @@
+version: 2
+
+seeds:
+  - name: category_translation_supplement
+    description: English names for the 2 Portuguese categories missing from Olist's translation file.
+    columns:
+      - name: product_category_name
+        data_tests:
+          - unique
+          - not_null
+      - name: product_category_name_english
+        data_tests:
+          - not_null
+
+  - name: category_translation_corrections
+    description: Fixes for misspelled or mistranslated English names in Olist's translation file.
+    columns:
+      - name: original_name_en
+        description: The English name exactly as Olist wrote it.
+        data_tests:
+          - unique
+          - not_null
+      - name: corrected_name_en
+        data_tests:
+          - not_null

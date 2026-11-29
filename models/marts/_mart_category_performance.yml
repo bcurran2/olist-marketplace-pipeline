@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: mart_category_performance
+    description: >
+      One row per product category (English names; 'uncategorized' for products with
+      no category). Uses orders that were not canceled or unavailable, counted once per
+      category per order. Revenue is item prices in Brazilian reais (R$), excluding freight.
+    columns:
+      - name: category
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: late_rate
+        description: Late deliveries divided by delivered orders.
+      - name: has_enough_orders
+        description: True for categories with 30+ delivered orders.

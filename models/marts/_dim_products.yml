@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: dim_products
+    description: >
+      One row per product with its English category, physical attributes and sales
+      totals (orders that were not canceled or unavailable). Products with no category
+      are labeled 'uncategorized'. Most products sold only once, so compare categories
+      rather than individual products.
+    columns:
+      - name: product_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: category
+        description: English category name, or 'uncategorized'.
+        data_tests:
+          - not_null
+      - name: units_sold
+        description: Units sold in valid orders. Each order-item row is one unit.

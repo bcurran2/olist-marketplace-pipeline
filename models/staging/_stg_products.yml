@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_product_categories
+    description: >
+      Portuguese-to-English category names. Olist's official translations plus
+      project-added ones from the category_translation_supplement seed.
+    columns:
+      - name: category_name_pt
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: category_name_en
+        data_tests:
+          - not_null
+
+  - name: stg_products
+    description: >
+      One row per product. Fixes the source's "lenght" column-name typo.
+      610 products have no category or listing details. Weights of 0 g are stored as null.
+    columns:
+      - name: product_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: category_name_pt
+        description: Category in Portuguese. Null for products with incomplete listings.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_product_categories')
+                field: category_name_pt

@@ -9,81 +9,47 @@ All money values are in **Brazilian reais (R$)**.
 ## Pipeline
 
 ```mermaid
-flowchart LR
-    csv[("9 Olist CSV files<br/>Kaggle")] --> load["scripts/load_raw.py"] --> raw[("DuckDB<br/>raw schema")]
-
-    subgraph seeds["Seeds"]
-        seed_corr["category_translation_corrections"]
-        seed_supp["category_translation_supplement"]
+flowchart TB
+    subgraph ingest["Extract and load"]
+        direction LR
+        csv[("9 Olist CSV files<br/>Kaggle")] --> load["scripts/load_raw.py"] --> raw[("DuckDB<br/>raw schema")]
     end
 
-    subgraph staging["Staging (views)"]
-        stg_orders
-        stg_order_items
-        stg_order_payments
-        stg_order_reviews
-        stg_customers
-        stg_sellers
-        stg_products
-        stg_product_categories
-        stg_geolocation
-    end
+    seeds["Seeds<br/>category translation<br/>corrections + supplement"]
 
-    subgraph intermediate["Intermediate"]
-        int_order_reviews_latest
-        int_zip_prefix_locations
-    end
+    stg["Staging · 9 views<br/>orders · order_items · order_payments<br/>order_reviews · customers · sellers<br/>products · product_categories · geolocation"]
+
+    intm["Intermediate<br/>int_order_reviews_latest<br/>int_zip_prefix_locations"]
 
     subgraph marts["Marts (tables)"]
-        fct_orders
-        dim_customers
-        dim_sellers
-        dim_products
-        mart_category_performance
+        direction LR
+        fct_orders --> dim_customers
+        fct_orders --> dim_sellers
+        fct_orders --> dim_products
+        fct_orders --> mart_category_performance
+        dim_products --> mart_category_performance
     end
 
-    raw --> staging
-    seed_corr --> stg_product_categories
-    seed_supp --> stg_product_categories
-
-    stg_order_reviews --> int_order_reviews_latest
-    stg_geolocation --> int_zip_prefix_locations
-
-    stg_orders --> fct_orders
-    stg_customers --> fct_orders
-    stg_order_items --> fct_orders
-    stg_order_payments --> fct_orders
-    int_order_reviews_latest --> fct_orders
-
-    fct_orders --> dim_customers
-    stg_customers --> dim_customers
-
-    fct_orders --> dim_sellers
-    stg_sellers --> dim_sellers
-    stg_order_items --> dim_sellers
-    int_zip_prefix_locations --> dim_sellers
-
-    fct_orders --> dim_products
-    stg_products --> dim_products
-    stg_product_categories --> dim_products
-    stg_order_items --> dim_products
-
-    dim_products --> mart_category_performance
-    fct_orders --> mart_category_performance
-    stg_order_items --> mart_category_performance
+    ingest --> stg
+    seeds --> stg
+    stg --> intm
+    stg --> marts
+    intm --> marts
 
     classDef src  fill:#e8eef7,stroke:#5b7bb2,color:#1f2328
     classDef seed fill:#f5eedf,stroke:#b08a4a,color:#1f2328
-    classDef stg  fill:#ecf3ec,stroke:#6b8f6b,color:#1f2328
-    classDef int  fill:#f1ecf5,stroke:#8a6fa8,color:#1f2328
+    classDef stgc fill:#ecf3ec,stroke:#6b8f6b,color:#1f2328
+    classDef intc fill:#f1ecf5,stroke:#8a6fa8,color:#1f2328
     classDef mart fill:#fbeee3,stroke:#c07a3a,color:#1f2328
 
     class csv,load,raw src
-    class seed_corr,seed_supp seed
-    class stg_orders,stg_order_items,stg_order_payments,stg_order_reviews,stg_customers,stg_sellers,stg_products,stg_product_categories,stg_geolocation stg
-    class int_order_reviews_latest,int_zip_prefix_locations int
+    class seeds seed
+    class stg stgc
+    class intm intc
     class fct_orders,dim_customers,dim_sellers,dim_products,mart_category_performance mart
 ```
+
+Full model-by-model lineage: run `dbt docs generate` then `dbt docs serve` and open the lineage graph.
 
 ## Tools
 

@@ -81,6 +81,9 @@ python scripts/load_raw.py
 
 # build every seed, model and test
 dbt build
+
+# redraw the README charts from the built tables
+python scripts/make_charts.py
 ```
 
 The build ends with 5 warnings. Those are the data-quality warning tests described below, and they're expected.
@@ -91,11 +94,13 @@ To browse the tables: `duckdb -ui olist.duckdb` opens a browser UI at `localhost
 
 ```
 scripts/load_raw.py        loads data/raw/*.csv into DuckDB as raw text tables
+scripts/make_charts.py     draws the README charts from the built tables
 seeds/                     small hand-made CSVs (category translation fixes)
 models/staging/            one model per source table: rename, cast types, clean text
 models/intermediate/       reusable steps: latest review per order, one location per ZIP prefix
 models/marts/              final tables for analysis
 tests/                     custom tests (assert_ = must pass, warn_ = known data issues)
+images/                    charts used in this README
 ```
 
 ### Final tables (marts)
@@ -138,6 +143,7 @@ tests/                     custom tests (assert_ = must pass, warn_ = known data
 **Delivery and reviews**
 - Average delivery time is 12.5 days. 6.8% of delivered orders arrive after the estimated date.
 - Late orders average a review score of **2.27**, vs **4.29** for on-time orders.
+![Review score share for late vs on-time orders](images/reviews_late_vs_on_time.png)
 
 **Customers**
 - 94,990 people made at least one valid purchase. Only 2,065 (2.17%) came back on a later day.
@@ -148,6 +154,7 @@ tests/                     custom tests (assert_ = must pass, warn_ = known data
 **Sellers**
 - 627 sellers have 30+ delivered orders. Their median late rate is 5.5%.
 - For those sellers, late rate and average review score have a correlation of −0.52: the more often a seller delivers late, the lower their reviews.
+![Seller late rate vs average review score](images/seller_late_rate_vs_review.png)
 
 **Products and categories**
 - The median product sold in just 1 order. Only 335 products have 30+ orders.

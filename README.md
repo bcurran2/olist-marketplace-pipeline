@@ -6,6 +6,85 @@ The raw CSV files load into DuckDB as text. dbt then cleans, tests and models th
 
 All money values are in **Brazilian reais (R$)**.
 
+## Pipeline
+
+```mermaid
+flowchart LR
+    csv[("9 Olist CSV files<br/>Kaggle")] --> load["scripts/load_raw.py"] --> raw[("DuckDB<br/>raw schema")]
+
+    subgraph seeds["Seeds"]
+        seed_corr["category_translation_corrections"]
+        seed_supp["category_translation_supplement"]
+    end
+
+    subgraph staging["Staging (views)"]
+        stg_orders
+        stg_order_items
+        stg_order_payments
+        stg_order_reviews
+        stg_customers
+        stg_sellers
+        stg_products
+        stg_product_categories
+        stg_geolocation
+    end
+
+    subgraph intermediate["Intermediate"]
+        int_order_reviews_latest
+        int_zip_prefix_locations
+    end
+
+    subgraph marts["Marts (tables)"]
+        fct_orders
+        dim_customers
+        dim_sellers
+        dim_products
+        mart_category_performance
+    end
+
+    raw --> staging
+    seed_corr --> stg_product_categories
+    seed_supp --> stg_product_categories
+
+    stg_order_reviews --> int_order_reviews_latest
+    stg_geolocation --> int_zip_prefix_locations
+
+    stg_orders --> fct_orders
+    stg_customers --> fct_orders
+    stg_order_items --> fct_orders
+    stg_order_payments --> fct_orders
+    int_order_reviews_latest --> fct_orders
+
+    fct_orders --> dim_customers
+    stg_customers --> dim_customers
+
+    fct_orders --> dim_sellers
+    stg_sellers --> dim_sellers
+    stg_order_items --> dim_sellers
+    int_zip_prefix_locations --> dim_sellers
+
+    fct_orders --> dim_products
+    stg_products --> dim_products
+    stg_product_categories --> dim_products
+    stg_order_items --> dim_products
+
+    dim_products --> mart_category_performance
+    fct_orders --> mart_category_performance
+    stg_order_items --> mart_category_performance
+
+    classDef src  fill:#e8eef7,stroke:#5b7bb2,color:#1f2328
+    classDef seed fill:#f5eedf,stroke:#b08a4a,color:#1f2328
+    classDef stg  fill:#ecf3ec,stroke:#6b8f6b,color:#1f2328
+    classDef int  fill:#f1ecf5,stroke:#8a6fa8,color:#1f2328
+    classDef mart fill:#fbeee3,stroke:#c07a3a,color:#1f2328
+
+    class csv,load,raw src
+    class seed_corr,seed_supp seed
+    class stg_orders,stg_order_items,stg_order_payments,stg_order_reviews,stg_customers,stg_sellers,stg_products,stg_product_categories,stg_geolocation stg
+    class int_order_reviews_latest,int_zip_prefix_locations int
+    class fct_orders,dim_customers,dim_sellers,dim_products,mart_category_performance mart
+```
+
 ## Tools
 
 | Tool | Version | Used for |

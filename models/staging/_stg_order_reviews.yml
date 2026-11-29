@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_order_reviews
+    description: >
+      One row per review-order pair. A single survey answer can apply to several orders,
+      and some orders were reviewed more than once. Blank comments are stored as null.
+    columns:
+      - name: review_order_key
+        description: Primary key, built from review_id and order_id.
+        data_tests:
+          - unique
+          - not_null
+      - name: review_id
+        data_tests:
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false

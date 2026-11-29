@@ -4,7 +4,7 @@ An analytics engineering project built with Python, DuckDB and dbt Core on the p
 
 The raw CSV files load into DuckDB as text. dbt then cleans, tests and models them into tables for orders, customers, sellers, products and category performance. Data problems found along the way are fixed in the models or flagged by warning tests, and both are listed below.
 
-All money values are in **Brazilian reais (R$)**.
+All money values are in **Brazilian reais (R$)**, not US dollars.
 
 ## Pipeline
 

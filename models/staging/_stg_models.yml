@@ -48,3 +48,27 @@ models:
       - name: item_price
         data_tests:
           - not_null
+
+  - name: stg_order_payments
+    description: One row per payment on an order. An order can have several payments (for example, card plus vouchers).
+    columns:
+      - name: order_payment_key
+        description: Primary key, built from order_id and payment_sequence.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: payment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'boleto', 'voucher', 'debit_card', 'not_defined']
+      - name: payment_value
+        data_tests:
+          - not_null
